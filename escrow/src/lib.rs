@@ -2012,8 +2012,7 @@ pub struct FundingCloseSnapshot {
 ///
 /// Each field is optional ΓÇö a `None` field leaves the current value unchanged.
 /// All `Some` fields are validated against the same bounds enforced by the individual
-/// parameter setters before any storage write occurs. On success a single
-/// [`FundingParametersUpdated`] event is emitted carrying the updated values.
+/// parameter setters before any storage write occurs.
 ///
 /// Derive rationale:
 /// - `Clone`: required by event emission (event struct is consumed by `.publish`).
@@ -2377,44 +2376,12 @@ pub struct CallbackContext {
 
 // --- Events ---
 
-#[contractevent]
-pub struct CallbackRegisteredEvent {
-    #[topic]
-    pub name: Symbol,
-    #[topic]
-    pub invoice_id: Symbol,
-    pub origin: Address,
-    pub nonce: u64,
-    pub phase: u32,
-}
-
-#[contractevent]
-pub struct CallbackExecutedEvent {
-    #[topic]
-    pub name: Symbol,
-    #[topic]
-    pub invoice_id: Symbol,
-    pub origin: Address,
-    pub nonce: u64,
-    pub phase: u32,
-}
-
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct AllowlistMetadata {
     pub schema_version: u32,
     pub is_active: bool,
     pub allowlisted_count: u32,
-}
-
-#[contractevent]
-pub struct InvestorAllowlistBatchApplied {
-    #[topic]
-    pub name: Symbol,
-    #[topic]
-    pub invoice_id: Symbol,
-    pub batch_size: u32,
-    pub allowed: u32,
 }
 
 #[contractevent]
@@ -2480,25 +2447,6 @@ pub struct MaxPerInvestorCapLowered {
     pub invoice_id: Symbol,
     pub old_cap: i128,
     pub new_cap: i128,
-}
-
-/// Emitted by [`StarfundEscrow::update_funding_parameters`] after one or more
-/// funding parameters are updated atomically. Each field that changed carries
-/// `Some(new_value)`; unchanged fields are `None`.
-#[contractevent]
-pub struct FundingParametersUpdated {
-    #[topic]
-    pub name: Symbol,
-    #[topic]
-    pub invoice_id: Symbol,
-    /// New minimum contribution floor, or `None` if unchanged.
-    pub min_contribution_floor: Option<i128>,
-    /// New maximum unique investor cap, or `None` if unchanged.
-    pub max_unique_investors_cap: Option<u32>,
-    /// New per-investor cap, or `None` if unchanged.
-    pub max_per_investor_cap: Option<i128>,
-    /// New funding deadline, or `None` if unchanged.
-    pub funding_deadline: Option<u64>,
 }
 
 #[contractevent]
@@ -3190,23 +3138,6 @@ pub struct InvestorAllowlistChanged {
     pub investor: Address,
     /// `1` = allowed, `0` = blocked.
     pub allowed: u32,
-}
-
-#[contractevent]
-pub struct AllowlistStateChanged {
-    #[topic]
-    pub name: Symbol,
-    #[topic]
-    pub invoice_id: Symbol,
-    pub total_count: u32,
-}
-
-#[contractevent]
-pub struct LegalHoldClearCancelled {
-    #[topic]
-    pub name: Symbol,
-    #[topic]
-    pub invoice_id: Symbol,
 }
 
 /// Emitted by [`StarfundEscrow::upgrade`] immediately before the WASM is replaced.
@@ -10624,7 +10555,7 @@ impl StarfundEscrow {
     /// Register a pending cross-contract callback with an authorized origin contract and expected phase.
     ///
     /// Allocates the next monotonic invocation nonce, stores the [`CallbackContext`] in instance
-    /// storage, and emits [`CallbackRegisteredEvent`].
+    /// storage.
     ///
     /// # Supported origin address kinds
     ///
@@ -10672,8 +10603,7 @@ impl StarfundEscrow {
     /// 5. The registered `nonce` matches the supplied `nonce`.
     /// 6. The registered `phase` matches the supplied `phase`.
     ///
-    /// State mutation: marks `consumed = true` on the context and updates storage atomically
-    /// before emitting [`CallbackExecutedEvent`].
+    /// State mutation: marks `consumed = true` on the context and updates storage atomically.
     ///
     /// # Authorization
     /// Requires authorization from `origin` (`origin.require_auth()`).
